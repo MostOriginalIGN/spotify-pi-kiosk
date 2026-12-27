@@ -10,8 +10,10 @@ import {
   ListOrdered,
   Loader2,
   LogIn,
+  Minus,
   Pause,
   Play,
+  Plus,
   Repeat,
   Repeat1,
   Search,
@@ -869,6 +871,8 @@ function NowPlaying({
   const [queueItems, setQueueItems] = useState([]);
   const volumeTimer = useRef(null);
   const lastCommittedVolume = useRef(remoteVolume);
+  const isDraggingVolumeRef = useRef(false);
+  const latestVolumeRef = useRef(remoteVolume);
   const focusActive = Boolean(focused && !queueOpen);
   const [deviceHintVisible, setDeviceHintVisible] = useState(false);
 
@@ -893,14 +897,16 @@ function NowPlaying({
   }, [deviceHintEnabled, deviceHintIntervalMs, focusActive]);
 
   useEffect(() => {
+    if (isDraggingVolumeRef.current) return;
     setVolumeValue(remoteVolume);
+    latestVolumeRef.current = remoteVolume;
     lastCommittedVolume.current = remoteVolume;
   }, [remoteVolume]);
 
   const showVolume = useCallback(() => {
     setVolumeVisible(true);
     if (volumeTimer.current) clearTimeout(volumeTimer.current);
-    volumeTimer.current = setTimeout(() => setVolumeVisible(false), 3000);
+    volumeTimer.current = setTimeout(() => setVolumeVisible(false), 3500);
   }, []);
 
   useEffect(() => {
@@ -939,8 +945,10 @@ function NowPlaying({
     onPlayTrack(track);
   }, [onPlayTrack]);
 
-  const commitVolume = useCallback((value = volumeValue) => {
+  const commitVolume = useCallback((value = latestVolumeRef.current) => {
     const percent = Math.max(0, Math.min(100, Math.round(Number(value))));
+    isDraggingVolumeRef.current = false;
+    latestVolumeRef.current = percent;
     setVolumeValue(percent);
     if (percent === lastCommittedVolume.current) {
       showVolume();
@@ -949,7 +957,11 @@ function NowPlaying({
     lastCommittedVolume.current = percent;
     onCommand("/api/player/volume", { percent });
     showVolume();
-  }, [onCommand, showVolume, volumeValue]);
+  }, [onCommand, showVolume]);
+
+  const stepVolume = useCallback((delta) => {
+    commitVolume(latestVolumeRef.current + delta);
+  }, [commitVolume]);
 
   return (
     <section
@@ -961,21 +973,52 @@ function NowPlaying({
         <div className="volumeIcon">
           <Volume2 size={14} />
         </div>
-        <input
-          aria-label="Volume"
-          type="range"
-          min="0"
-          max="100"
-          value={volumeValue}
-          style={{ "--volume-percent": `${volumeValue}%` }}
-          onChange={(event) => {
-            setVolumeValue(Number(event.currentTarget.value));
-            showVolume();
-          }}
-          onPointerUp={(event) => commitVolume(event.currentTarget.value)}
-          onKeyUp={(event) => commitVolume(event.currentTarget.value)}
-          onBlur={(event) => commitVolume(event.currentTarget.value)}
-        />
+        <button
+          type="button"
+          className="volumeStepBtn"
+          aria-label="Volume up"
+          onClick={() => stepVolume(5)}
+        >
+          <Plus size={16} strokeWidth={2} />
+        </button>
+        <div className="volumeSliderWrap">
+          <input
+            aria-label="Volume"
+            type="range"
+            min="0"
+            max="100"
+            value={volumeValue}
+            style={{ "--volume-percent": `${volumeValue}%` }}
+            onPointerDown={() => {
+              isDraggingVolumeRef.current = true;
+              showVolume();
+            }}
+            onTouchStart={() => {
+              isDraggingVolumeRef.current = true;
+              showVolume();
+            }}
+            onChange={(event) => {
+              const next = Number(event.currentTarget.value);
+              latestVolumeRef.current = next;
+              setVolumeValue(next);
+              showVolume();
+            }}
+            onPointerUp={(event) => commitVolume(event.currentTarget.value)}
+            onPointerCancel={(event) => commitVolume(event.currentTarget.value)}
+            onTouchEnd={(event) => commitVolume(event.currentTarget.value)}
+            onKeyUp={(event) => commitVolume(event.currentTarget.value)}
+            onBlur={(event) => commitVolume(event.currentTarget.value)}
+          />
+        </div>
+        <button
+          type="button"
+          className="volumeStepBtn"
+          aria-label="Volume down"
+          onClick={() => stepVolume(-5)}
+        >
+          <Minus size={16} strokeWidth={2} />
+        </button>
+        <span className="volumeValue">{volumeValue}%</span>
       </div>
 
       <div className="nowHeader">

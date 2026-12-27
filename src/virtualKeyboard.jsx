@@ -15,8 +15,9 @@ const NUMBER_ROWS = [
   ["search"]
 ];
 
-function detectTouchInput() {
+export function detectTouchInput() {
   if (typeof window === "undefined") return false;
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")) return false;
   if (window.matchMedia("(pointer: coarse)").matches) return true;
   if (window.matchMedia("(hover: none)").matches) return true;
   return navigator.maxTouchPoints > 0;
