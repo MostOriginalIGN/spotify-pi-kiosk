@@ -130,6 +130,36 @@ describe("SpotifyClient", () => {
       expect.objectContaining({ method: "PUT" })
     );
   });
+
+  it("returns null without recursing when no target device or cache exists", async () => {
+    vi.useFakeTimers();
+    try {
+      const store = memoryStore({
+        refresh_token: "refresh",
+        access_token: "access",
+        expires_at: Date.now() + 100000
+      });
+      const fetchImpl = vi.fn(async (url) => {
+        if (String(url).includes("/me/player/devices")) {
+          return response({ devices: [] });
+        }
+        return response(null, 204);
+      });
+      const client = new SpotifyClient({
+        config: config(),
+        tokenStore: store,
+        fetchImpl
+      });
+
+      const pending = client.getState();
+      await vi.runAllTimersAsync();
+      const state = await pending;
+
+      expect(state).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 function config() {

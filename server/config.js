@@ -32,6 +32,9 @@ export const config = {
       60000,
       Number(process.env.DEVICE_HINT_INTERVAL_MS || 300000)
     )
+  },
+  virtualKeyboard: {
+    enabled: process.env.VIRTUAL_KEYBOARD_ENABLED !== "0"
   }
 };
 

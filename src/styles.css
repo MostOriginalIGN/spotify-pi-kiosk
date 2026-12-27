@@ -274,6 +274,53 @@ button { color: inherit; cursor: pointer; }
   color: rgba(255, 255, 255, 0.82);
 }
 
+.searchOverlay.is-native-keyboard {
+  justify-content: flex-start;
+  align-items: center;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 16px 0;
+}
+
+.searchOverlay.is-native-keyboard .searchSheet {
+  width: min(680px, 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(16, 16, 18, 0.96);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  padding: 0;
+  animation: fadeIn 160ms ease forwards;
+}
+
+.searchOverlay.is-native-keyboard .searchSheetHeader {
+  grid-template-columns: 1fr auto var(--search-control-h);
+  border-bottom: 0;
+}
+
+.searchSubmit {
+  height: calc(var(--search-control-h) - 16px);
+  margin: 8px 4px 8px 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #1ed760;
+  color: #09090b;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 140ms ease, transform 100ms ease;
+}
+
+.searchSubmit:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.searchSubmit:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .virtualKeyboard {
   width: 100%;
   display: flex;
@@ -405,7 +452,7 @@ button { color: inherit; cursor: pointer; }
   height: 100vh;
   display: grid;
   grid-template-rows: 60px 1fr 106px;
-  grid-template-columns: 44px 1fr; 
+  grid-template-columns: 54px 1fr; 
   gap: 0;
   transition: grid-template-rows 650ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -423,11 +470,12 @@ button { color: inherit; cursor: pointer; }
   align-items: center;
   justify-content: center;
   padding: 20px 0;
-  gap: 12px;
+  gap: 10px;
   border-right: 0;
   opacity: 0;
   transform: translateX(-8px);
   pointer-events: none;
+  touch-action: none;
   transition: opacity 180ms ease, transform 180ms ease;
 }
 
@@ -438,35 +486,64 @@ button { color: inherit; cursor: pointer; }
 }
 
 .volumeIcon {
-  position: absolute;
-  top: calc(50% - 76px);
-  left: 50%;
-  transform: translateX(-50%);
-  color: rgba(255,255,255,0.35);
+  color: rgba(255,255,255,0.4);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.volumeStrip input[type="range"] {
+.volumeStepBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  flex-shrink: 0;
+  transition: background 140ms ease, transform 100ms ease;
+}
+
+.volumeStepBtn:hover {
+  background: rgba(255,255,255,0.16);
+}
+
+.volumeStepBtn:active {
+  background: rgba(255,255,255,0.24);
+  transform: scale(0.92);
+}
+
+.volumeSliderWrap {
+  position: relative;
+  width: 40px;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+.volumeSliderWrap input[type="range"] {
   position: absolute;
   top: 50%;
   left: 50%;
   -webkit-appearance: none;
   appearance: none;
-  width: 120px;
-  height: 4px;
+  width: 132px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
   cursor: pointer;
   accent-color: transparent;
   opacity: 0.9;
-  background:
-    linear-gradient(
-      to right,
-      rgba(255,255,255,0.72) 0 var(--volume-percent, 50%),
-      rgba(255,255,255,0.16) var(--volume-percent, 50%) 100%
-    );
-  border-radius: 999px;
+  background: transparent;
+  touch-action: none;
   transform: translate(-50%, -50%) rotate(-90deg);
   transition: opacity 200ms;
 }
@@ -474,6 +551,13 @@ button { color: inherit; cursor: pointer; }
 .volumeStrip:hover input[type="range"],
 .volumeStrip input[type="range"]:focus {
   opacity: 1;
+}
+
+.volumeValue {
+  font-size: 11px;
+  color: rgba(255,255,255,0.48);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
 }
 
 .nowHeader {
@@ -1143,18 +1227,26 @@ input[type="range"]::-webkit-slider-runnable-track {
 .volumeStrip input[type="range"]:active::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 0;
-  height: 0;
-  margin: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
   border: 0;
-  background: transparent;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.45);
 }
 
 .volumeStrip input[type="range"]::-webkit-slider-runnable-track {
-  width: 4px;
+  width: 100%;
+  height: 4px;
   border: 0;
   border-radius: 999px;
-  background: transparent;
+  background:
+    linear-gradient(
+      to right,
+      rgba(255,255,255,0.78) 0 var(--volume-percent, 50%),
+      rgba(255,255,255,0.18) var(--volume-percent, 50%) 100%
+    );
 }
 
 .controlRow {

@@ -320,7 +320,7 @@ export class SpotifyClient {
       }
     }
 
-    const state = await this.getState();
+    const state = await this.requestPlayerState(null);
     const fromState = pickDevice(
       state?.device ? [state.device] : [],
       this.config.deviceName
