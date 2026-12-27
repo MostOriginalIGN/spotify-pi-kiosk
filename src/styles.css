@@ -274,6 +274,53 @@ button { color: inherit; cursor: pointer; }
   color: rgba(255, 255, 255, 0.82);
 }
 
+.searchOverlay.is-native-keyboard {
+  justify-content: flex-start;
+  align-items: center;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 16px 0;
+}
+
+.searchOverlay.is-native-keyboard .searchSheet {
+  width: min(680px, 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(16, 16, 18, 0.96);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  padding: 0;
+  animation: fadeIn 160ms ease forwards;
+}
+
+.searchOverlay.is-native-keyboard .searchSheetHeader {
+  grid-template-columns: 1fr auto var(--search-control-h);
+  border-bottom: 0;
+}
+
+.searchSubmit {
+  height: calc(var(--search-control-h) - 16px);
+  margin: 8px 4px 8px 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #1ed760;
+  color: #09090b;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 140ms ease, transform 100ms ease;
+}
+
+.searchSubmit:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.searchSubmit:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .virtualKeyboard {
   width: 100%;
   display: flex;

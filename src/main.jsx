@@ -470,6 +470,7 @@ function App() {
           setQuery={setQuery}
           onSubmit={runSearch}
           onClose={() => setSearchOpen(false)}
+          virtualKeyboardEnabled={config?.virtualKeyboardEnabled !== false}
         />
       ) : null}
 
@@ -673,9 +674,10 @@ function SideControls({ hasPlayback, searchActive, searchOpen, onHome, onSearch,
   );
 }
 
-function SearchOverlay({ query, setQuery, onSubmit, onClose }) {
+function SearchOverlay({ query, setQuery, onSubmit, onClose, virtualKeyboardEnabled = true }) {
   const inputRef = useRef(null);
   const blockOsKeyboard = usePrefersVirtualKeyboard();
+  const showVirtualKeyboard = virtualKeyboardEnabled && blockOsKeyboard;
   const scrollSnapshotRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -698,9 +700,9 @@ function SearchOverlay({ query, setQuery, onSubmit, onClose }) {
   }, []);
 
   useEffect(() => {
-    if (blockOsKeyboard) return;
+    if (showVirtualKeyboard) return;
     inputRef.current?.focus({ preventScroll: true });
-  }, [blockOsKeyboard]);
+  }, [showVirtualKeyboard]);
 
   const handleVirtualKey = useCallback(
     (key, options) => {
@@ -714,7 +716,10 @@ function SearchOverlay({ query, setQuery, onSubmit, onClose }) {
   }, [onSubmit]);
 
   return (
-    <form className="searchOverlay" onSubmit={onSubmit}>
+    <form
+      className={`searchOverlay ${showVirtualKeyboard ? "" : "is-native-keyboard"}`}
+      onSubmit={onSubmit}
+    >
       <button
         type="button"
         className="searchBackdrop"
@@ -728,26 +733,37 @@ function SearchOverlay({ query, setQuery, onSubmit, onClose }) {
             <input
               ref={inputRef}
               value={query}
-              readOnly={blockOsKeyboard}
+              readOnly={showVirtualKeyboard}
               inputMode="search"
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
               aria-label="Search Spotify"
               onChange={(event) => {
-                if (!blockOsKeyboard) setQuery(event.target.value);
+                if (!showVirtualKeyboard) setQuery(event.target.value);
               }}
               onFocus={(event) => {
-                if (blockOsKeyboard) event.target.blur();
+                if (showVirtualKeyboard) event.target.blur();
               }}
               placeholder="Search Spotify"
             />
           </div>
+          {!showVirtualKeyboard ? (
+            <button
+              type="submit"
+              className="searchSubmit"
+              disabled={!query.trim()}
+            >
+              Search
+            </button>
+          ) : null}
           <button type="button" className="searchClose" onClick={onClose} title="Close">
             <X size={18} strokeWidth={1.5} />
           </button>
         </div>
-        <VirtualKeyboard onKey={handleVirtualKey} onSearch={submitFromKeyboard} />
+        {showVirtualKeyboard ? (
+          <VirtualKeyboard onKey={handleVirtualKey} onSearch={submitFromKeyboard} />
+        ) : null}
       </div>
     </form>
   );

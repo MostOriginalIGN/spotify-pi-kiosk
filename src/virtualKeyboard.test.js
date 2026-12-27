@@ -15,6 +15,7 @@ describe("applyVirtualKey", () => {
 
 describe("detectTouchInput", () => {
   const originalMaxTouchPoints = Object.getOwnPropertyDescriptor(navigator, "maxTouchPoints");
+  const originalUserAgentData = Object.getOwnPropertyDescriptor(navigator, "userAgentData");
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -23,14 +24,27 @@ describe("detectTouchInput", () => {
     } else {
       delete navigator.maxTouchPoints;
     }
+    if (originalUserAgentData) {
+      Object.defineProperty(navigator, "userAgentData", originalUserAgentData);
+    } else {
+      delete navigator.userAgentData;
+    }
   });
 
-  function mockTouchEnvironment(userAgent) {
+  function mockTouchEnvironment(userAgent, userAgentData) {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(userAgent);
     Object.defineProperty(navigator, "maxTouchPoints", {
       value: 5,
       configurable: true
     });
+    if (userAgentData !== undefined) {
+      Object.defineProperty(navigator, "userAgentData", {
+        value: userAgentData,
+        configurable: true
+      });
+    } else {
+      delete navigator.userAgentData;
+    }
     window.matchMedia = vi.fn().mockImplementation((query) => ({
       matches: query === "(pointer: coarse)" || query === "(hover: none)"
     }));
@@ -39,6 +53,15 @@ describe("detectTouchInput", () => {
   it("returns false on mobile browsers so the OS keyboard stays usable", () => {
     mockTouchEnvironment(
       "Mozilla/5.0 (Linux; Android 14; KFONWI) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36"
+    );
+
+    expect(detectTouchInput()).toBe(false);
+  });
+
+  it("returns false on desktop-mode Android via userAgentData.platform", () => {
+    mockTouchEnvironment(
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
+      { platform: "Android" }
     );
 
     expect(detectTouchInput()).toBe(false);

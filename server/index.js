@@ -27,6 +27,7 @@ app.get("/api/config", async (_req, res, next) => {
       authenticated: await spotify.isAuthenticated(),
       deviceName: config.spotify.deviceName,
       deviceHint: config.deviceHint,
+      virtualKeyboardEnabled: config.virtualKeyboard.enabled,
       envFile: path.join(process.cwd(), ".env")
     });
   } catch (error) {
